@@ -1,0 +1,233 @@
+<%+header%>
+<style>
+.navy-wrap{background:#fff;color:#334e68;border:1px solid #d6dee6;border-radius:10px;padding:18px;margin-top:8px;box-shadow:0 1px 2px rgba(16,42,67,.06)}
+.navy-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e3e9ef;padding-bottom:12px;margin-bottom:16px}
+.navy-header h2{color:#0b3d63;margin:0;font-size:20px;border:none}
+.navy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.navy-card{background:#f8fbfd;border:1px solid #e3e9ef;border-radius:8px;padding:12px 14px}
+.navy-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6b7c8f;margin-bottom:4px}
+.navy-val{font-size:17px;font-weight:600;color:#102a43;word-break:break-word}
+.navy-sub{font-size:12px;color:#0b7285;margin-top:4px}
+.navy-bar{height:8px;background:#e6ebf0;border-radius:4px;overflow:hidden;margin-top:7px}
+.navy-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#12b886,#38bdf8);transition:width .4s}
+.navy-section{background:#fff;border:1px solid #e3e9ef;border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.navy-section h3{color:#0b3d63;margin:0 0 12px 0;font-size:15px}
+.navy-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.navy-table th,.navy-table td{border-bottom:1px solid #eef2f6;padding:8px 10px;text-align:left;color:#334e68}
+.navy-table th{background:#f7fafc;color:#4a5b6b}
+.navy-btn{display:inline-block;background:#0b7285;color:#fff!important;border:1px solid #095c6b;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;margin:0 8px 8px 0;text-decoration:none}
+.navy-btn:hover{background:#095666}
+.navy-btn-warn{background:#0f766e;border-color:#115e59}
+.navy-btn-warn:hover{background:#115e59}
+.navy-btn-danger{background:#dc3545;border-color:#c82333}
+.navy-btn-danger:hover{background:#c82333}
+.navy-input,.navy-select{background:#fff;color:#102a43;border:1px solid #c3ced9;border-radius:6px;padding:7px 10px;margin:0 8px 8px 0}
+.navy-pre{background:#f7fafc;border:1px solid #e3e9ef;border-radius:6px;padding:10px;font-family:monospace;font-size:12px;color:#334e68;white-space:pre-wrap;margin:0;max-height:320px;overflow:auto}
+.navy-msg{margin-top:6px;padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+.navy-msg.ok{display:block;background:#e6f9f1;border:1px solid #0aa06e;color:#065f46}
+.navy-msg.err{display:block;background:#fdecec;border:1px solid #dc3545;color:#7f1d1d}
+.navy-badge{display:inline-block;background:#0aa06e;color:#fff;border-radius:4px;padding:2px 9px;font-weight:700;font-size:12px}
+.navy-badge.grey{background:#7b8794}
+.band-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.band-pill{display:inline-flex;align-items:center;gap:8px;background:#f8fbfd;border:1px solid #d6dee6;border-radius:6px;padding:8px 12px;cursor:pointer;color:#334e68;font-weight:600}
+.band-pill input{width:16px;height:16px;accent-color:#4da1c0}
+/* dark theme: this page style loads after custom.css, so re-declare here */
+.navy-wrap{background:#232323;color:#c9d6e2;border-color:#3a3a3a;box-shadow:none}
+.navy-header{border-bottom-color:#3a3a3a}
+.navy-header h2{color:#7fc4de}
+.navy-card{background:#2b2b2b;border-color:#3a3a3a}
+.navy-label{color:#9aa7b3}
+.navy-val{color:#e6eef5}
+.navy-sub{color:#6fc6d9}
+.navy-bar{background:#333}
+.navy-section{background:#232323;border-color:#3a3a3a}
+.navy-section h3{color:#7fc4de}
+.navy-table th,.navy-table td{border-bottom-color:#333;color:#c9d6e2}
+.navy-table th{background:#2b2b2b;color:#b9c6d2}
+.navy-input,.navy-select{background:#1e1e1e;color:#e6eef5;border-color:#444}
+.navy-pre{background:#1c1c1c;border-color:#3a3a3a;color:#c9d6e2}
+.navy-msg.ok{background:#10352a;border-color:#0aa06e;color:#7ee2b8}
+.navy-msg.err{background:#3a1f20;border-color:#dc3545;color:#ffb4b4}
+.band-pill{background:#2b2b2b;border-color:#3f3f3f;color:#d6dee6}
+.band-pill:hover{border-color:#4da1c0}
+.navy-btn{background:#448da6;border-color:#3c7a8d}
+.navy-btn:hover{background:#3c7a8d}
+.navy-btn-warn{background:#0f766e;border-color:#115e59}
+.navy-btn-warn:hover{background:#115e59}
+.navy-btn-danger{background:#c0392b;border-color:#a93226}
+.navy-btn-danger:hover{background:#a93226}
+</style>
+
+<div class="navy-wrap">
+  <div class="navy-header">
+    <h2>5G Modem - Band Manager &amp; Radio Control</h2>
+    <div>
+      <button type="button" class="navy-btn" onclick="refreshStatus()">Refresh Telemetry</button>
+    </div>
+  </div>
+
+  <div class="navy-grid">
+    <div class="navy-card">
+      <div class="navy-label">SIM Status</div>
+      <div class="navy-val" id="card-sim">Loading...</div>
+      <div class="navy-sub" id="card-imsi">IMSI: -</div>
+    </div>
+    <div class="navy-card">
+      <div class="navy-label">Registration / Operator</div>
+      <div class="navy-val" id="card-reg">-</div>
+      <div class="navy-sub" id="card-cops">-</div>
+    </div>
+    <div class="navy-card">
+      <div class="navy-label">RAT Mode &amp; APN</div>
+      <div class="navy-val" id="card-rat">-</div>
+      <div class="navy-sub" id="card-apn">APN: -</div>
+    </div>
+    <div class="navy-card">
+      <div class="navy-label">464XLAT &amp; Switch ACL</div>
+      <div class="navy-val" id="card-clat">-</div>
+      <div class="navy-sub" id="card-acl">ACL: -</div>
+    </div>
+  </div>
+
+  <div class="navy-section">
+    <h3>Selectable Band Lock (AT+EPBSEH)</h3>
+    <div class="navy-label">5G NR Bands</div>
+    <div class="band-row" id="nr-bands">
+      <label class="band-pill"><input type="checkbox" name="nr" value="n78"> n78 (3500 MHz)</label>
+      <label class="band-pill"><input type="checkbox" name="nr" value="n40"> n40 (2300 MHz)</label>
+      <label class="band-pill"><input type="checkbox" name="nr" value="n3"> n3 (1800 MHz)</label>
+      <label class="band-pill"><input type="checkbox" name="nr" value="n1"> n1 (2100 MHz)</label>
+    </div>
+    <div class="navy-label">4G LTE Bands</div>
+    <div class="band-row" id="lte-bands">
+      <label class="band-pill"><input type="checkbox" name="lte" value="B40"> B40 (2300 MHz)</label>
+      <label class="band-pill"><input type="checkbox" name="lte" value="B3"> B3 (1800 MHz)</label>
+      <label class="band-pill"><input type="checkbox" name="lte" value="B1"> B1 (2100 MHz)</label>
+    </div>
+    <div>
+      <button type="button" class="navy-btn" onclick="applyBands('lock')">Apply Band Lock</button>
+      <button type="button" class="navy-btn navy-btn-warn" onclick="applyBands('unlock')">Unlock All Bands</button>
+    </div>
+    <div id="band-msg" class="navy-msg"></div>
+  </div>
+
+  <div class="navy-section">
+    <h3>RAT Mode &amp; APN Settings</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+      <select id="rat-select" class="navy-select">
+        <option value="19">4/5G Auto (19)</option>
+        <option value="15">5G Only (15)</option>
+        <option value="3">4G Only (3)</option>
+        <option value="21">3/4/5G Auto (21)</option>
+      </select>
+      <input type="text" id="apn-input" class="navy-input" placeholder="APN (e.g. jionet / airtelgprs.com)">
+      <button type="button" class="navy-btn" onclick="applyApnRat()">Apply RAT &amp; APN</button>
+    </div>
+    <div id="rat-msg" class="navy-msg"></div>
+  </div>
+
+  <div class="navy-section">
+    <h3>Live Modem Telemetry (COPS / CSQ / EPBSEH)</h3>
+    <pre class="navy-pre" id="raw-telemetry">Loading...</pre>
+  </div>
+</div>
+
+<script type="text/javascript">
+var API_BASE = '<%=luci.dispatcher.build_url("admin", "cellular")%>';
+
+function showMsg(id, ok, text) {
+  var el = document.getElementById(id);
+  el.className = 'navy-msg ' + (ok ? 'ok' : 'err');
+  el.textContent = text;
+}
+
+function setChecked(containerId, activeList) {
+  var set = {};
+  (activeList || []).forEach(function(b) { set[String(b).toUpperCase()] = true; });
+  var boxes = document.querySelectorAll('#' + containerId + ' input[type="checkbox"]');
+  for (var i = 0; i < boxes.length; i++) {
+    boxes[i].checked = !!set[boxes[i].value.toUpperCase()];
+  }
+}
+
+function refreshStatus() {
+  fetch(API_BASE + '/api_status', { credentials: 'same-origin' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      document.getElementById('card-sim').textContent = d.sim_ready ? 'SIM Ready' : (d.cpin || 'No SIM');
+      document.getElementById('card-imsi').textContent = 'IMSI: ' + (d.imsi || 'None') + ' | ' + (d.clck_pn || '');
+      document.getElementById('card-reg').textContent = (d.c5greg || '').indexOf(',1') >= 0 ? '5G Registered' : ((d.cereg || '').indexOf(',1') >= 0 ? '4G Registered' : 'Not Registered');
+      document.getElementById('card-cops').textContent = d.cops || '-';
+      document.getElementById('card-rat').textContent = (d.rat_desc || '-') + (d.rat_value ? ' (' + d.rat_value + ')' : '');
+      document.getElementById('card-apn').textContent = 'APN: ' + (d.apn || 'internet');
+      document.getElementById('card-clat').textContent = d.clat_up ? '464XLAT Active' : '464XLAT Standby';
+      document.getElementById('card-acl').textContent = d.switch_acl || '-';
+
+      if (d.rat_value && document.getElementById('rat-select').querySelector('option[value="' + d.rat_value + '"]')) {
+        document.getElementById('rat-select').value = d.rat_value;
+      }
+      if (d.apn) document.getElementById('apn-input').value = d.apn;
+
+      if (d.bands) {
+        setChecked('nr-bands', d.bands.nr_bands);
+        setChecked('lte-bands', d.bands.lte_bands);
+      }
+
+      document.getElementById('raw-telemetry').textContent = [
+        'COPS: ' + (d.cops || ''),
+        'CSQ: ' + (d.csq || ''),
+        'C5GREG: ' + (d.c5greg || ''),
+        'CEREG: ' + (d.cereg || ''),
+        'QNWINFO: ' + (d.qnwinfo || ''),
+        'EPBSEH: ' + (d.epbseh || ''),
+        'CUSTOM_MASK: ' + (d.custom_epbseh || '(default)'),
+        'CGDCONT:\n' + (d.cgdcont || ''),
+        'EDMFAPP(6,4): ' + (d.edmfapp_cell || ''),
+        'EDMFAPP(6,10): ' + (d.edmfapp_sig || '')
+      ].join('\n');
+    })
+    .catch(function(e) {
+      document.getElementById('raw-telemetry').textContent = 'Error: ' + e;
+    });
+}
+
+function applyBands(action) {
+  var nr = [], lte = [];
+  if (action === 'lock') {
+    document.querySelectorAll('#nr-bands input:checked').forEach(function(el) { nr.push(el.value); });
+    document.querySelectorAll('#lte-bands input:checked').forEach(function(el) { lte.push(el.value); });
+  }
+  fetch(API_BASE + '/api_bands', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: action, nr: nr, lte: lte })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    showMsg('band-msg', !!d.ok, d.ok ? ('Applied: ' + (d.mask || '') + ' | ' + (d.epbseh || '')) : (d.error || 'Failed'));
+    refreshStatus();
+  })
+  .catch(function(e) { showMsg('band-msg', false, 'Request error: ' + e); });
+}
+
+function applyApnRat() {
+  var rat = document.getElementById('rat-select').value;
+  var apn = document.getElementById('apn-input').value.trim();
+  fetch(API_BASE + '/api_apn_rat', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rat: rat, apn: apn })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    showMsg('rat-msg', !!d.ok, d.ok ? ('Updated RAT/APN -> ' + (d.rat || '')) : (d.error || 'Failed'));
+    refreshStatus();
+  })
+  .catch(function(e) { showMsg('rat-msg', false, 'Request error: ' + e); });
+}
+
+refreshStatus();
+</script>
+<%+footer%>

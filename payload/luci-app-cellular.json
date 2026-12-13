@@ -1,0 +1,139 @@
+{
+  "admin/cellular": {
+    "title": "Cellular",
+    "order": 30,
+    "action": {
+      "type": "firstchild",
+      "preferred": "bands",
+      "recurse": true
+    }
+  },
+  "admin/cellular/bands": {
+    "title": "Band Manager",
+    "order": 1,
+    "action": {
+      "type": "template",
+      "path": "admin_cellular/bands"
+    }
+  },
+  "admin/cellular/celllock": {
+    "title": "Cell Lock",
+    "order": 2,
+    "action": {
+      "type": "template",
+      "path": "admin_cellular/celllock"
+    }
+  },
+  "admin/cellular/api_status": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_status"
+    }
+  },
+  "admin/cellular/api_bands": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_bands"
+    }
+  },
+  "admin/cellular/api_apn_rat": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_apn_rat"
+    }
+  },
+  "admin/cellular/api_scan": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_scan"
+    }
+  },
+  "admin/cellular/api_celllock": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_celllock"
+    }
+  },
+  "admin/cellular/api_sim_switch": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_sim_switch"
+    }
+  },
+  "admin/cellular/api_sim_status": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_sim_status"
+    }
+  },
+  "admin/cellular/api_sim_auto": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_sim_auto"
+    }
+  },
+  "admin/cellular/api_ctl_status": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_ctl_status"
+    }
+  },
+  "admin/cellular/api_ctl_rat": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_ctl_rat"
+    }
+  },
+  "admin/cellular/api_ctl_apn": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_ctl_apn"
+    }
+  },
+  "admin/cellular/api_ctl_preset": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_ctl_preset"
+    }
+  },
+  "admin/cellular/api_ctl_reconnect": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_ctl_reconnect"
+    }
+  },
+  "admin/cellular/api_ctl_ping": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_ctl_ping"
+    }
+  },
+  "admin/cellular/api_ctl_reboot": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_ctl_reboot"
+    }
+  },
+  "admin/cellular/api_ctl_esim": {
+    "action": {
+      "type": "call",
+      "module": "luci.controller.admin.cellular",
+      "function": "api_ctl_esim"
+    }
+  }
+}

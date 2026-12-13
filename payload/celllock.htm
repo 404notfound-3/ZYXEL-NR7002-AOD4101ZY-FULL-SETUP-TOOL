@@ -1,0 +1,184 @@
+<%+header%>
+<style>
+.navy-wrap{background:#fff;color:#334e68;border:1px solid #d6dee6;border-radius:10px;padding:18px;margin-top:8px;box-shadow:0 1px 2px rgba(16,42,67,.06)}
+.navy-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e3e9ef;padding-bottom:12px;margin-bottom:16px}
+.navy-header h2{color:#0b3d63;margin:0;font-size:20px;border:none}
+.navy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.navy-card{background:#f8fbfd;border:1px solid #e3e9ef;border-radius:8px;padding:12px 14px}
+.navy-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6b7c8f;margin-bottom:4px}
+.navy-val{font-size:17px;font-weight:600;color:#102a43;word-break:break-word}
+.navy-sub{font-size:12px;color:#0b7285;margin-top:4px}
+.navy-bar{height:8px;background:#e6ebf0;border-radius:4px;overflow:hidden;margin-top:7px}
+.navy-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#12b886,#38bdf8);transition:width .4s}
+.navy-section{background:#fff;border:1px solid #e3e9ef;border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.navy-section h3{color:#0b3d63;margin:0 0 12px 0;font-size:15px}
+.navy-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.navy-table th,.navy-table td{border-bottom:1px solid #eef2f6;padding:8px 10px;text-align:left;color:#334e68}
+.navy-table th{background:#f7fafc;color:#4a5b6b}
+.navy-btn{display:inline-block;background:#0b7285;color:#fff!important;border:1px solid #095c6b;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;margin:0 8px 8px 0;text-decoration:none}
+.navy-btn:hover{background:#095666}
+.navy-btn-warn{background:#0f766e;border-color:#115e59}
+.navy-btn-warn:hover{background:#115e59}
+.navy-btn-danger{background:#dc3545;border-color:#c82333}
+.navy-btn-danger:hover{background:#c82333}
+.navy-input,.navy-select{background:#fff;color:#102a43;border:1px solid #c3ced9;border-radius:6px;padding:7px 10px;margin:0 8px 8px 0}
+.navy-pre{background:#f7fafc;border:1px solid #e3e9ef;border-radius:6px;padding:10px;font-family:monospace;font-size:12px;color:#334e68;white-space:pre-wrap;margin:0;max-height:320px;overflow:auto}
+.navy-msg{margin-top:6px;padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+.navy-msg.ok{display:block;background:#e6f9f1;border:1px solid #0aa06e;color:#065f46}
+.navy-msg.err{display:block;background:#fdecec;border:1px solid #dc3545;color:#7f1d1d}
+.navy-badge{display:inline-block;background:#0aa06e;color:#fff;border-radius:4px;padding:2px 9px;font-weight:700;font-size:12px}
+.navy-badge.grey{background:#7b8794}
+.band-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.band-pill{display:inline-flex;align-items:center;gap:8px;background:#f8fbfd;border:1px solid #d6dee6;border-radius:6px;padding:8px 12px;cursor:pointer;color:#334e68;font-weight:600}
+.band-pill input{width:16px;height:16px;accent-color:#4da1c0}
+/* dark theme: this page style loads after custom.css, so re-declare here */
+.navy-wrap{background:#232323;color:#c9d6e2;border-color:#3a3a3a;box-shadow:none}
+.navy-header{border-bottom-color:#3a3a3a}
+.navy-header h2{color:#7fc4de}
+.navy-card{background:#2b2b2b;border-color:#3a3a3a}
+.navy-label{color:#9aa7b3}
+.navy-val{color:#e6eef5}
+.navy-sub{color:#6fc6d9}
+.navy-bar{background:#333}
+.navy-section{background:#232323;border-color:#3a3a3a}
+.navy-section h3{color:#7fc4de}
+.navy-table th,.navy-table td{border-bottom-color:#333;color:#c9d6e2}
+.navy-table th{background:#2b2b2b;color:#b9c6d2}
+.navy-input,.navy-select{background:#1e1e1e;color:#e6eef5;border-color:#444}
+.navy-pre{background:#1c1c1c;border-color:#3a3a3a;color:#c9d6e2}
+.navy-msg.ok{background:#10352a;border-color:#0aa06e;color:#7ee2b8}
+.navy-msg.err{background:#3a1f20;border-color:#dc3545;color:#ffb4b4}
+.band-pill{background:#2b2b2b;border-color:#3f3f3f;color:#d6dee6}
+.band-pill:hover{border-color:#4da1c0}
+.navy-btn{background:#448da6;border-color:#3c7a8d}
+.navy-btn:hover{background:#3c7a8d}
+.navy-btn-warn{background:#0f766e;border-color:#115e59}
+.navy-btn-warn:hover{background:#115e59}
+.navy-btn-danger{background:#c0392b;border-color:#a93226}
+.navy-btn-danger:hover{background:#a93226}
+</style>
+
+<div class="navy-wrap">
+  <div class="navy-header">
+    <h2>5G Modem - Live Tower Scanner &amp; Cell Lock (ARFCN + PCI)</h2>
+    <div>
+      <button type="button" class="navy-btn" onclick="scanTowers()">Scan Towers (AT+ECELL)</button>
+    </div>
+  </div>
+
+  <div class="navy-section">
+    <h3>Cell Lock Control (AT+EMMCHLCK)</h3>
+    <div style="margin-bottom:10px;color:var(--text-color-low,#9aa7b3);">Current Lock State: <strong id="lock-state" style="color:var(--text-color-high,#e6eef5);">Loading...</strong></div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <select id="lock-rat" class="navy-select">
+        <option value="11">5G NR (11)</option>
+        <option value="7">4G LTE (7)</option>
+      </select>
+      <input type="number" id="lock-arfcn" class="navy-input" placeholder="ARFCN (e.g. 634080)">
+      <input type="number" id="lock-pci" class="navy-input" placeholder="PCI (e.g. 408)">
+      <button type="button" class="navy-btn" onclick="applyCellLock('lock')">Lock Cell</button>
+      <button type="button" class="navy-btn navy-btn-danger" onclick="applyCellLock('unlock')">Unlock Cell (AT+EMMCHLCK=0)</button>
+    </div>
+    <div id="lock-msg" class="navy-msg"></div>
+  </div>
+
+  <div class="navy-section">
+    <h3>Detected Neighbor &amp; Serving Cells</h3>
+    <table class="navy-table">
+      <thead>
+        <tr>
+          <th>RAT</th>
+          <th>PLMN</th>
+          <th>ARFCN</th>
+          <th>PCI</th>
+          <th>RSRP</th>
+          <th>RSRQ</th>
+          <th>SINR</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="cells-tbody">
+        <tr><td colspan="8">Scanning...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="navy-section">
+    <h3>Raw AT+ECELL Output</h3>
+    <pre class="navy-pre" id="raw-ecell">Loading...</pre>
+  </div>
+</div>
+
+<script type="text/javascript">
+var API_BASE = '<%=luci.dispatcher.build_url("admin", "cellular")%>';
+
+function showMsg(id, ok, text) {
+  var el = document.getElementById(id);
+  el.className = 'navy-msg ' + (ok ? 'ok' : 'err');
+  el.textContent = text;
+}
+
+function fillLock(ratId, arfcn, pci) {
+  document.getElementById('lock-rat').value = String(ratId || 11);
+  document.getElementById('lock-arfcn').value = arfcn || '';
+  document.getElementById('lock-pci').value = pci || '';
+}
+
+function refreshLockStatus() {
+  fetch(API_BASE + '/api_celllock?action=status', { credentials: 'same-origin' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      document.getElementById('lock-state').textContent = d.cell_lock || '-';
+    });
+}
+
+function scanTowers() {
+  fetch(API_BASE + '/api_scan', { credentials: 'same-origin' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      document.getElementById('raw-ecell').textContent = d.raw || '';
+      var tb = document.getElementById('cells-tbody');
+      if (!d.cells || d.cells.length === 0) {
+        tb.innerHTML = '<tr><td colspan="8">No cells decoded</td></tr>';
+        return;
+      }
+      tb.innerHTML = d.cells.map(function(c) {
+        return '<tr>' +
+          '<td>' + c.rat + '</td>' +
+          '<td>' + (c.plmn || '-') + '</td>' +
+          '<td>' + c.arfcn + '</td>' +
+          '<td>' + c.pci + '</td>' +
+          '<td>' + c.rsrp + '</td>' +
+          '<td>' + c.rsrq + '</td>' +
+          '<td>' + c.sinr + '</td>' +
+          '<td><button type="button" class="navy-btn" onclick="fillLock(' + c.rat_id + ',\'' + c.arfcn + '\',\'' + c.pci + '\')">Select</button></td>' +
+          '</tr>';
+      }).join('');
+    });
+}
+
+function applyCellLock(action) {
+  var payload = { action: action };
+  if (action === 'lock') {
+    payload.rat = document.getElementById('lock-rat').value;
+    payload.arfcn = document.getElementById('lock-arfcn').value.trim();
+    payload.pci = document.getElementById('lock-pci').value.trim();
+  }
+  fetch(API_BASE + '/api_celllock', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    showMsg('lock-msg', !!d.ok, d.ok ? ((d.cmd || action) + ' -> ' + (d.cell_lock || 'OK')) : (d.error || 'Failed'));
+    refreshLockStatus();
+  })
+  .catch(function(e) { showMsg('lock-msg', false, 'Request error: ' + e); });
+}
+
+refreshLockStatus();
+scanTowers();
+</script>
+<%+footer%>

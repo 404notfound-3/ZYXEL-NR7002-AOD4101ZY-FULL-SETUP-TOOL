@@ -1,0 +1,13 @@
+/* AOD4101ZY - dark theme (always on, stock LuCI layout) */
+:root,:root[data-darkmode="true"]{
+  --background-color-delta-l-sign:1;--background-color-h:0;--background-color-s:0%;--background-color-l:calc(34 / 255 * 100%);
+  --text-color-delta-l-sign:-1;--text-color-h:0;--text-color-s:0%;--text-color-l:100%;
+  --border-color-delta-l-sign:1;
+  --primary-color-high:#4da1c0;--primary-color-medium:#448da6;--primary-color-low:#3c7a8d;
+  --error-color-high-rgb:209,86,83;--error-color-medium:#bf4e4c;--error-color-low:#b14946;
+  --success-color-high-rgb:0,166,108;--success-color-medium:#00945e;--success-color-low:#008252;
+  --warn-color-high:#a69461;--warn-color-medium:#a68d45;--warn-color-low:#a68732;
+  --on-warn-color:var(--background-color-high);--disabled-opacity:.4;color-scheme:dark;
+}
+body{background-color:#222}
+.cbi-section-table .tr:hover .td{background-color:rgba(255,255,255,.04)}

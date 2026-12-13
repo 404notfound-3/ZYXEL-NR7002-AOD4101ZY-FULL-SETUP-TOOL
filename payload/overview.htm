@@ -1,0 +1,421 @@
+<style>
+.cellov .co-badge{display:inline-block;background:#00a65a;color:#fff;border-radius:3px;padding:1px 8px;font-size:11px;font-weight:700;letter-spacing:.02em;vertical-align:1px}
+.cellov .co-badge.grey{background:#66707a}
+.cellov .co-rsrp{font-weight:700;font-size:15px}
+.cellov .co-pct{color:var(--text-color-low);margin-left:6px}
+.cellov .co-bar{height:8px;max-width:340px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:3px;overflow:hidden;margin-top:5px}
+.cellov .co-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fb344,#38bdf8);transition:width .5s ease}
+.cellov .co-mono{font-family:Monaco,Andale Mono,Courier New,monospace;font-size:12px}
+.cellov .co-sub{color:var(--text-color-low);font-size:11px;margin-left:6px}
+.cellov .co-ok{color:#3fbf6f}
+.cellov .co-bad{color:#d15653}
+.cellov .co-btn{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:3px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--text-color);font-size:12px;cursor:pointer}
+.cellov .co-btn:hover{background:rgba(255,255,255,.12)}
+.cellov .co-btn[disabled]{opacity:.45;cursor:wait}
+.cellov .co-btn.esim{border-color:#3fbf6f}
+.cellov .co-btn.psim{border-color:#38bdf8}
+.cellov .co-switch{display:block;margin-top:6px;font-size:11px;color:var(--text-color-low)}
+.cellov .co-sel{background:rgba(255,255,255,.06);color:var(--text-color);border:1px solid rgba(255,255,255,.25);border-radius:3px;padding:3px 6px;font-size:12px;margin:0 6px 6px 0}
+.cellov .co-in{background:rgba(255,255,255,.06);color:var(--text-color);border:1px solid rgba(255,255,255,.25);border-radius:3px;padding:3px 8px;font-size:12px;margin:0 6px 6px 0;min-width:150px}
+.cellov .co-btn.active{background:#38bdf8;color:#04101c;border-color:#38bdf8;font-weight:700}
+.cellov .co-btn.warn{border-color:#d15653}
+</style>
+<div class="cbi-section cellov" id="cellov" style="display:none">
+  <h3>Cellular 5G NR</h3>
+  <div class="table">
+    <div class="tr"><div class="td" style="width:33%">Carrier &amp; SIM</div><div class="td" id="co-carrier">&hellip;</div></div>
+    <div class="tr"><div class="td" style="width:33%">Operating Mode &amp; Band</div><div class="td"><span class="co-badge" id="co-mode">--</span> <span id="co-band"></span></div></div>
+    <div class="tr"><div class="td" style="width:33%">NR-ARFCN / PCI</div><div class="td" id="co-cell">--</div></div>
+    <div class="tr"><div class="td" style="width:33%">Signal Strength (SS-RSRP)</div><div class="td"><span class="co-rsrp" id="co-rsrp">--</span><span class="co-pct" id="co-pct"></span><div class="co-bar"><i id="co-bar"></i></div></div></div>
+    <div class="tr"><div class="td" style="width:33%">Signal Quality (SS-SINR / RSRQ)</div><div class="td" id="co-qual">--</div></div>
+    <div class="tr"><div class="td" style="width:33%">IPv4 Address</div><div class="td"><span class="co-mono" id="co-ipv4">--</span><span class="co-sub" id="co-ipv4s"></span></div></div>
+    <div class="tr"><div class="td" style="width:33%">IPv6 Address</div><div class="td"><span class="co-mono" id="co-ipv6">--</span><span class="co-sub" id="co-ipv6s"></span></div></div>
+    <div class="tr"><div class="td" style="width:33%">Primary DNS Server</div><div class="td"><span class="co-mono" id="co-dns">--</span></div></div>
+    <div class="tr"><div class="td" style="width:33%">WAN Interface</div><div class="td" id="co-wan">--</div></div>
+    <div class="tr"><div class="td" style="width:33%">Modem Hardware</div><div class="td" id="co-hw">--</div></div>
+    <!-- ZF_SIM_UI_BEGIN -->
+    <div class="tr"><div class="td" style="width:33%">SIM Slot &amp; Switch</div><div class="td">
+      <span class="co-badge grey" id="co-sim">--</span>
+      <button type="button" class="co-btn esim" id="co-esim">Revert back to use eSIM</button>
+      <button type="button" class="co-btn psim" id="co-psim">Apply settings to use pSIM</button>
+      <span class="co-switch" id="co-switch"></span>
+    </div></div>
+    <div class="tr"><div class="td" style="width:33%">Auto-switch (hot-plug)</div><div class="td">
+      <span class="co-badge grey" id="co-auto">--</span>
+      <span class="co-sub" id="co-presence"></span><br>
+      <button type="button" class="co-btn" id="co-toggle" style="margin-top:6px">Turn auto off</button>
+      <span class="co-sub">pSIM insert/remove switches slots automatically</span>
+    </div></div>
+    <div class="tr"><div class="td" style="width:33%">Network Mode (RAT)</div><div class="td">
+      <span class="co-badge grey" id="co-rat">--</span>
+      <button type="button" class="co-btn" id="co-rat15">Force 5G Only (RAT 15)</button>
+      <button type="button" class="co-btn" id="co-rat19">5G + 4G Auto (RAT 19)</button>
+      <span class="co-sub" id="co-ratnote"></span>
+    </div></div>
+    <div class="tr"><div class="td" style="width:33%">Carrier Preset</div><div class="td">
+      <select id="co-preset" class="co-sel">
+        <option value="jio5g">Jio 5G (Slot 1 | jionet | Force 5G RAT 15)</option>
+        <option value="jioauto">Jio 4G/5G Auto (Slot 1 | jionet | RAT 19)</option>
+        <option value="airtel5g">Airtel 5G (Slot 1 | airtelfwamdu.com | Force 5G RAT 15)</option>
+        <option value="airtel">Airtel pSIM 4G/5G Auto (Slot 1 | airtelfwamdu.com | RAT 19)</option>
+        <option value="vi5g">Vi 5G (Slot 1 | www | Force 5G RAT 15)</option>
+        <option value="vi">Vi 4G/5G Auto (Slot 1 | www | RAT 19)</option>
+        <option value="bsnl5g">BSNL 5G (Slot 1 | bsnlnet | Force 5G RAT 15)</option>
+        <option value="bsnl">BSNL 4G/5G Auto (Slot 1 | bsnlnet | RAT 19)</option>
+        <option value="airtelesim">Airtel eSIM (Slot 2 | management-only)</option>
+      </select>
+      <button type="button" class="co-btn" id="co-preset-btn">Apply preset</button>
+    </div></div>
+    <div class="tr"><div class="td" style="width:33%">Custom APN</div><div class="td">
+      <input type="text" id="co-apn" class="co-in" placeholder="auto (carrier APN)" maxlength="64" autocomplete="off" spellcheck="false">
+      <button type="button" class="co-btn" id="co-apn-btn">Save &amp; Reconnect</button>
+      <button type="button" class="co-btn" id="co-recon-btn">Reconnect</button>
+    </div></div>
+    <div class="tr"><div class="td" style="width:33%">Built-in eSIM (eUICC)</div><div class="td">
+      <span class="co-mono" id="co-esim-id">&hellip;</span>
+      <span class="co-sub" id="co-esim-note"></span>
+    </div></div>
+    <div class="tr"><div class="td" style="width:33%">Diagnostics</div><div class="td">
+      <button type="button" class="co-btn" id="co-ping-btn">Test Internet</button>
+      <button type="button" class="co-btn warn" id="co-reboot-btn">Reboot ODU</button>
+      <span class="co-switch" id="co-ctlmsg"></span>
+    </div></div>
+    <!-- ZF_SIM_UI_END -->
+  </div>
+</div>
+<script type="text/javascript">//<![CDATA[
+(function(){
+  var API = '<%=url("admin","cellular")%>';
+  var box = document.getElementById('cellov');
+  var btnE = document.getElementById('co-esim');
+  var btnP = document.getElementById('co-psim');
+  var sw = document.getElementById('co-switch');
+  var autoBadge = document.getElementById('co-auto');
+  var autoBtn = document.getElementById('co-toggle');
+  var presEl = document.getElementById('co-presence');
+  var busy = false, polling = false, autoOn = true;
+  function id(x){return document.getElementById(x);}
+  function fmt(v,suf){ if(v===null||v===undefined||v===''||v===-255) return 'N/A'; return v+(suf||''); }
+  function modeLabel(m, op){
+    if (m === 'esim') return 'eSIM (Airtel)';
+    if (m === 'psim') return 'pSIM' + (op && op !== 'Unknown' && op !== '-' ? (' (' + op + ')') : '');
+    return 'not set';
+  }
+  function switchStatus(t, cls){
+    if (!sw) return;
+    sw.textContent = t || '';
+    sw.className = 'co-switch' + (cls ? (' ' + cls) : '');
+  }
+  function autoText(on, p){
+    if (!on) return 'Auto: off (manual only)';
+    if (p === '1') return 'Auto: on - pSIM inserted';
+    if (p === '0') return 'Auto: on - pSIM absent';
+    return 'Auto: on - presence unknown';
+  }
+  function loadAuto(){
+    fetch(API+'/api_sim_auto',{credentials:'same-origin'})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if (!d.ok) return;
+        autoOn = !!d.auto;
+        if (autoBadge) {
+          autoBadge.textContent = autoText(autoOn, d.present);
+          autoBadge.className = 'co-badge' + (autoOn ? '' : ' grey');
+        }
+        if (autoBtn) autoBtn.textContent = autoOn ? 'Turn auto off' : 'Turn auto on';
+        if (presEl) {
+          var bits = [];
+          if (d.state) bits.push(d.state);
+          if (d.urc === '0') bits.push('URC watcher down');
+          if (d.hold) bits.push('manual hold ' + d.hold);
+          if (d.fail) bits.push('failed ' + d.fail);
+          presEl.textContent = bits.length ? ('  ' + bits.join(' | ')) : '';
+        }
+      }).catch(function(){});
+  }
+  function toggleAuto(){
+    var want = autoOn ? 'off' : 'on';
+    if (want === 'off' && !confirm('Turn automatic pSIM hot-plug switching off?\n\nThe two manual SIM buttons keep working.')) return;
+    if (autoBtn) autoBtn.disabled = true;
+    fetch(API+'/api_sim_auto',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'action=' + want
+    }).then(function(r){return r.json();}).then(function(d){
+      if (autoBtn) autoBtn.disabled = false;
+      if (!d.ok) { switchStatus(d.error || 'auto toggle failed', 'co-bad'); return; }
+      loadAuto();
+    }).catch(function(){
+      if (autoBtn) autoBtn.disabled = false;
+      switchStatus('auto toggle request failed', 'co-bad');
+    });
+  }
+  if (autoBtn) autoBtn.onclick = toggleAuto;
+  function setBusy(b){
+    busy = !!b;
+    if (btnE) btnE.disabled = busy;
+    if (btnP) btnP.disabled = busy;
+  }
+  function pollSwitch(action){
+    if (polling) return;
+    polling = true;
+    var n = 0;
+    var iv = setInterval(function(){
+      n++;
+      fetch(API+'/api_sim_status',{credentials:'same-origin'})
+        .then(function(r){return r.json();})
+        .then(function(d){
+          if (d.last) switchStatus(d.last);
+          if (!d.running && n >= 3) {
+            clearInterval(iv); polling = false; setBusy(false);
+            switchStatus('SIM slot: ' + modeLabel(d.mode, d.operator), 'co-ok');
+            load();
+          } else if (n > 90) {
+            clearInterval(iv); polling = false; setBusy(false);
+            switchStatus('Still running in the background - check the SIM slot in a minute.');
+          }
+        })
+        .catch(function(){
+          if (n > 90) { clearInterval(iv); polling = false; setBusy(false); }
+        });
+    }, 2000);
+  }
+  function doSwitch(action){
+    if (busy) return;
+    var to = modeLabel(action);
+    if (!confirm('Switch to ' + to + '?\n\nThe saved slot is written first and the data path restarts in the background. No eSIM profile is deleted. LuCI may be slow for a minute.')) return;
+    setBusy(true);
+    switchStatus('Switching to ' + to + ' ...');
+    fetch(API+'/api_sim_switch',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'action=' + encodeURIComponent(action)
+    }).then(function(r){return r.json();}).then(function(d){
+      if (!d.ok) {
+        switchStatus(d.error || 'could not start the switch', 'co-bad');
+        setBusy(false);
+        return;
+      }
+      pollSwitch(action);
+    }).catch(function(){
+      switchStatus('request failed - check SSH / LuCI', 'co-bad');
+      setBusy(false);
+    });
+  }
+  if (btnE) btnE.onclick = function(){ doSwitch('esim'); };
+  if (btnP) btnP.onclick = function(){ doSwitch('psim'); };
+
+  // ---- 5G controls (RAT / preset / APN / diagnostics), reusing /api_ctl_* ----
+  var ctlMsgEl = id('co-ctlmsg');
+  function ctlMsg(t, cls){
+    if (!ctlMsgEl) return;
+    ctlMsgEl.textContent = t || '';
+    ctlMsgEl.className = 'co-switch' + (cls ? (' ' + cls) : '');
+  }
+  function ctlPost(path, body){
+    return fetch(API + path, {
+      method:'POST', credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body || {})
+    }).then(function(r){ return r.text().then(function(t){
+      var d=null; try{ d=JSON.parse(t); }catch(e){ d=null; }
+      if(!d) throw new Error('HTTP '+r.status);
+      return d;
+    }); });
+  }
+  function setRat(rat){
+    if (busy) return;
+    var lbl = rat===15 ? 'Force 5G Only (RAT 15)' : '5G + 4G Auto (RAT 19)';
+    if (!confirm('Set the network mode to ' + lbl + '?\n\nThis writes /data/custom_rat and may briefly drop data. It is refused while the eSIM slot is active.')) return;
+    ctlMsg('Setting RAT ' + rat + ' ...');
+    ctlPost('/api_ctl_rat', {rat: rat}).then(function(d){
+      if (d.ok) { ctlMsg('Network mode set: RAT ' + (d.rat_now||rat), 'co-ok'); load(); }
+      else ctlMsg(d.error || 'RAT change failed', 'co-bad');
+    }).catch(function(){ ctlMsg('RAT request failed', 'co-bad'); });
+  }
+  if (id('co-rat15')) id('co-rat15').onclick = function(){ setRat(15); };
+  if (id('co-rat19')) id('co-rat19').onclick = function(){ setRat(19); };
+  function applyPreset(){
+    if (busy) return;
+    var v = id('co-preset').value;
+    if (!confirm('Apply carrier preset "' + v + '"?\n\nIf the current slot differs it is switched first (about 1 minute). No eSIM profile or user file is erased.')) return;
+    ctlMsg('Applying preset ' + v + ' ...');
+    ctlPost('/api_ctl_preset', {preset: v}).then(function(d){
+      if (d.ok) {
+        ctlMsg('Preset applied: ' + v, 'co-ok');
+        if (d.switching) { setBusy(true); switchStatus('Switching slot for preset ...'); pollSwitch(); }
+        else load();
+      } else ctlMsg(d.error || 'preset failed', 'co-bad');
+    }).catch(function(){ ctlMsg('preset request failed', 'co-bad'); });
+  }
+  if (id('co-preset-btn')) id('co-preset-btn').onclick = applyPreset;
+  function saveApn(){
+    if (busy) return;
+    var a = (id('co-apn').value || '').replace(/^\s+|\s+$/g,'');
+    if (!/^[A-Za-z0-9._-]{1,64}$/.test(a)) { ctlMsg('Invalid APN (1-64: letters, digits, . - _)', 'co-bad'); return; }
+    ctlMsg('Saving APN ' + a + ' + reconnecting ...');
+    ctlPost('/api_ctl_apn', {apn: a, reconnect: true}).then(function(d){
+      if (d.ok) ctlMsg('APN saved: ' + a + (d.reconnect ? ' (reconnecting)' : ''), 'co-ok');
+      else ctlMsg(d.error || 'APN save failed', 'co-bad');
+    }).catch(function(){ ctlMsg('APN request failed', 'co-bad'); });
+  }
+  if (id('co-apn-btn')) id('co-apn-btn').onclick = saveApn;
+  function reconnectNow(){
+    if (busy) return;
+    if (!confirm('Reconnect the current data path now?')) return;
+    ctlMsg('Reconnecting ...');
+    ctlPost('/api_ctl_reconnect', {}).then(function(d){
+      ctlMsg(d.ok ? 'Reconnect started' : (d.error||'reconnect failed'), d.ok?'co-ok':'co-bad');
+    }).catch(function(){ ctlMsg('reconnect request failed', 'co-bad'); });
+  }
+  if (id('co-recon-btn')) id('co-recon-btn').onclick = reconnectNow;
+  function pingTest(){
+    if (busy) return;
+    ctlMsg('Testing internet ...');
+    ctlPost('/api_ctl_ping', {}).then(function(d){
+      var okp = !!(d && d.reachable);
+      ctlMsg(okp ? ('Internet OK' + (d.summary ? ' - ' + d.summary : '')) : 'Internet test failed', okp?'co-ok':'co-bad');
+    }).catch(function(){ ctlMsg('ping request failed', 'co-bad'); });
+  }
+  if (id('co-ping-btn')) id('co-ping-btn').onclick = pingTest;
+  function rebootOdu(){
+    if (busy) return;
+    var typed = prompt('Reboot the ODU now?\n\nType REBOOT (uppercase) to confirm.');
+    if (typed === null) return;
+    if (typed.replace(/^\s+|\s+$/g,'') !== 'REBOOT') { ctlMsg('Reboot cancelled (confirmation did not match)', 'co-bad'); return; }
+    ctlMsg('Rebooting the ODU ...');
+    ctlPost('/api_ctl_reboot', {confirm:'REBOOT'}).then(function(d){
+      ctlMsg(d.ok ? 'Reboot command sent - the ODU drops for ~1 minute' : (d.error||'reboot failed'), d.ok?'co-ok':'co-bad');
+    }).catch(function(){ ctlMsg('reboot command sent (connection dropped)', 'co-ok'); });
+  }
+  if (id('co-reboot-btn')) id('co-reboot-btn').onclick = rebootOdu;
+  function loadCtl(){
+    // One-time honest eSIM identity + lpac status (heavier call, not polled).
+    fetch(API+'/api_ctl_status',{credentials:'same-origin'})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if (!d || d.ok === false) return;
+        var e = d.esim || {}, idy = e.identity || {};
+        var idEl = id('co-esim-id'), nt = id('co-esim-note');
+        var eid = idy.eid || '', iccid = idy.iccid || '';
+        if (idEl) idEl.textContent = (eid || iccid) ? ('EID ' + (eid||'--') + '   ICCID ' + (iccid||'--')) : 'identity unavailable';
+        if (nt) {
+          var avail = !!(d.lpac && d.lpac.available);
+          nt.textContent = avail ? '  lpac present: profile add/enable/remove available'
+            : '  vendor-managed (no on-device lpac): add/enable/remove unavailable';
+        }
+      }).catch(function(){});
+  }
+  function findMemory(view){
+    var secs = view.querySelectorAll('.cbi-section');
+    for (var i=0;i<secs.length;i++){
+      var h = secs[i].querySelector('h3, legend, h2');
+      var t = h ? String(h.textContent||'').replace(/^\s+|\s+$/g,'') : '';
+      if (t === 'Memory' || t.indexOf('Memory') === 0) return secs[i];
+    }
+    return null;
+  }
+  function place(){
+    var view = document.getElementById('view');
+    if (!view) return false;
+    var mem = findMemory(view);
+    if (!mem) return false;
+    if (box && (box.parentNode !== view || box.previousSibling !== mem)) {
+      view.insertBefore(box, mem.nextSibling);
+      box.style.display = '';
+    } else if (box) {
+      box.style.display = '';
+    }
+    return true;
+  }
+  function load(){
+    // Never poll the modem while sim_switch.sh owns it.
+    if (busy) return;
+    fetch(API+'/api_status',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      var op = d.operator || 'Unknown';
+      var car = id('co-carrier');
+      car.textContent = op + (d.plmn ? '  (PLMN: '+d.plmn+')' : '');
+      var sim = document.createElement('span');
+      sim.className = d.sim_ready ? 'co-ok' : 'co-bad';
+      sim.textContent = d.sim_ready ? '  SIM READY' : '  SIM NOT READY';
+      car.appendChild(sim);
+      id('co-mode').textContent = d.mode || '--';
+      id('co-mode').className = 'co-badge' + ((d.mode||'').indexOf('5G')===0 ? '' : ' grey');
+      id('co-band').textContent = d.band ? ('(' + d.band + ')') : '';
+      id('co-cell').textContent = 'ARFCN: ' + (d.arfcn || 'N/A') + '  |  PCI: ' + (d.pci || 'N/A');
+      var rsrp = (d.rsrp===null||d.rsrp===undefined) ? null : d.rsrp;
+      id('co-rsrp').textContent = (rsrp===null) ? 'N/A' : (rsrp + ' dBm');
+      var pct = (d.signal_percent===null||d.signal_percent===undefined) ? 0 : d.signal_percent;
+      id('co-pct').textContent = (rsrp===null) ? '' : ('(' + pct + '%)');
+      var col = pct >= 70 ? '#3fbf6f' : (pct >= 40 ? '#d99400' : '#d15653');
+      id('co-rsrp').style.color = (rsrp===null) ? '' : col;
+      var bar = id('co-bar');
+      bar.style.width = (rsrp===null ? 0 : pct) + '%';
+      bar.style.background = 'linear-gradient(90deg,' + col + ',#38bdf8)';
+      id('co-qual').textContent = 'SINR: ' + fmt(d.sinr,' dB') + '  |  RSRQ: ' + fmt(d.rsrq,' dB');
+      var v4 = d.clat_ip || d.wan_ip || '';
+      id('co-ipv4').textContent = v4 || 'N/A';
+      if (d.clat_ip) {
+        var m = String(d.clat_info||'').match(/inet\s+[\d.]+\/(\d+)/);
+        id('co-ipv4s').textContent = '/' + (m?m[1]:(d.wan_mask||'32')) + '  464XLAT';
+      } else if (d.wan_ip) {
+        id('co-ipv4s').textContent = (d.wan_mask ? ('/' + d.wan_mask) : '') + '  native';
+      } else {
+        id('co-ipv4s').textContent = '';
+      }
+      id('co-ipv6').textContent = d.wan_v6 || 'N/A';
+      id('co-ipv6s').textContent = d.wan_v6 ? ('/' + (d.v6_prefix||'64')) : '';
+      id('co-dns').textContent = d.dns1 || 'N/A';
+      var mtu = (d.v6_mtu && d.v6_mtu !== '0') ? d.v6_mtu : ((d.v4_mtu && d.v4_mtu !== '0') ? d.v4_mtu : '');
+      id('co-wan').textContent = d.wan_dev ? (d.wan_dev + (mtu ? ('  (MTU ' + mtu + ')') : '')) : 'No data connection';
+      id('co-hw').textContent = 'MediaTek MT6890 (IMEI: ' + (d.imei||'N/A') + ')';
+      var sm = d.sim_mode || '';
+      var badge = id('co-sim');
+      if (badge) {
+        badge.textContent = modeLabel(sm, d.operator);
+        badge.className = 'co-badge' + (sm ? '' : ' grey');
+      }
+      // 5G controls: RAT badge + active button, APN prefill
+      var rv = (d.rat_value===null||d.rat_value===undefined) ? '' : String(d.rat_value);
+      var ratEl = id('co-rat');
+      if (ratEl) {
+        ratEl.textContent = rv ? ('RAT ' + rv + (d.rat_desc ? (' (' + d.rat_desc + ')') : '')) : 'unknown';
+        ratEl.className = 'co-badge' + (rv ? '' : ' grey');
+      }
+      var psim = sm === 'psim';
+      function ratBtn(bid, on){ var b=id(bid); if(!b) return; b.className='co-btn'+(on?' active':''); b.disabled = busy || !psim; }
+      ratBtn('co-rat15', rv==='15');
+      ratBtn('co-rat19', rv==='19');
+      var rn = id('co-ratnote');
+      if (rn) rn.textContent = psim ? '' : '  (switch to pSIM to change RAT)';
+      var apnEl = id('co-apn');
+      if (apnEl && document.activeElement !== apnEl && !apnEl.value) apnEl.value = d.apn || '';
+      if (d.sim_switch && !busy) {
+        setBusy(true);
+        switchStatus('Switch in progress ...');
+        pollSwitch(sm);
+      }
+    }).catch(function(e){ id('co-carrier').textContent = 'Status unavailable'; });
+  }
+  load();
+  loadAuto();
+  loadCtl();
+  setInterval(load, 15000);
+  setInterval(loadAuto, 15000);
+  setInterval(loadCtl, 60000);
+  var tries = 0, hits = 0;
+  var t = setInterval(function(){
+    tries++;
+    if (place()) {
+      hits++;
+      if (hits >= 3) clearInterval(t);
+    }
+    if (tries > 240) {
+      clearInterval(t);
+      if (!hits && box) box.style.display='';
+    }
+  }, 500);
+})();
+//]]></script>

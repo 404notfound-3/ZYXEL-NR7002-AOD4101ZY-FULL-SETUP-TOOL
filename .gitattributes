@@ -1,0 +1,7 @@
+# the router scripts must keep LF endings (CRLF breaks sh on the ODU)
+* text=auto eol=lf
+payload/* -text
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf

@@ -1,0 +1,99 @@
+# Put your custom commands here that should be executed once
+# the system init finished. By default this file does nothing.
+
+# update rawdata
+if [ -f /etc/init.d/update_rawdata.sh ]; then
+    /etc/init.d/update_rawdata.sh
+fi
+
+# add read & write permissions for non-root user.
+if [ -s /etc/config/system ]; then
+    chmod o+rw /etc/config/system
+fi
+
+# remove non-root user executable permission from sysupgrade
+if [ -s /sbin/sysupgrade ]; then
+    chmod o-x /sbin/sysupgrade
+fi
+
+# --- Universal CPE Unlock + LuCI (OpenWrt 21.02.7) ---
+mkdir -p /root
+if ! grep -q '^root:' /etc/passwd 2>/dev/null; then
+    printf 'root:x:0:0:root:/root:/bin/sh\n' > /tmp/passwd.new
+    cat /etc/passwd >> /tmp/passwd.new
+    mv /tmp/passwd.new /etc/passwd
+fi
+sed -i 's#^root:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:.*#root:x:0:0:root:/root:/bin/sh#' /etc/passwd
+sed -i 's#/bin/cmdsh#/bin/sh#g' /etc/passwd
+
+if [ -f /data/root_shadow.line ]; then
+    HASH=$(tr -d '\r\n' < /data/root_shadow.line)
+    HASH=${HASH#root:}
+    if [ -n "$HASH" ]; then
+        awk -v h="$HASH" 'BEGIN{FS=OFS=":"} $1=="root"{$2=h}1' /etc/shadow > /tmp/shadow.new && mv /tmp/shadow.new /etc/shadow
+        chmod 600 /etc/shadow
+    fi
+fi
+
+[ -x /data/luci_mirror.sh ] && sh /data/luci_mirror.sh >/dev/null 2>&1
+ln -sf /lib/libubus.so.20210603 /usr/lib/libubus.so.20210630 2>/dev/null || true
+
+# The stock ACL chain accepts LAN 80/443/53 but silently drops :22 even while
+# dropbear is listening.  Keep the management SSH path explicitly open.
+iptables -C INPUT -i br0 -p tcp --dport 22 -j ACCEPT 2>/dev/null || \
+    iptables -I INPUT 1 -i br0 -p tcp --dport 22 -j ACCEPT 2>/dev/null || true
+
+# --- dual web stack: vendor HTTPS on 443, LuCI on 80 ---
+if [ -x /data/web_stack.sh ]; then
+    # Background: a slow cert/network check must never block the watchdog
+    # or the data path below.
+    /data/web_stack.sh >/tmp/web_stack.log 2>&1 &
+fi
+
+# --- safe ACS / TR-069 block (firewall + DNS sinkhole; stock daemons stay alive) ---
+[ -x /data/zf_acs_block.sh ] && /data/zf_acs_block.sh >/dev/null 2>&1 || true
+
+# SMS has no daemon: odu_sms.lua is invoked on demand by the LuCI SMS views.
+
+/usr/bin/universal_cpe_unlock.sh >/tmp/unlock_boot.log 2>&1 &
+
+# --- mode-aware data path ------------------------------------------------
+# eSIM: stock ccc_be/cm + hachi EoGRE (vendor_up.sh)
+# pSIM: manual Jio data call + 464XLAT (net_up.sh)
+SIM_MODE=$(cat /data/sim_mode 2>/dev/null | tr -d ' \r\n')
+case "$SIM_MODE" in
+    psim|PSIM)
+        # universal_cpe_unlock.sh already runs the unit-local ESMLCK unlock,
+        # but the stock S99 PLMN hook starts after rc.local (S95).  Re-check
+        # after it has run, then bring the Jio data path up.
+        (
+            sleep 50
+            [ -x /data/sim_unlock.sh ] && /data/sim_unlock.sh >/tmp/sim_unlock_boot.log 2>&1
+            [ -x /data/net_up.sh ] && /data/net_up.sh >/tmp/net_up.out 2>&1
+        ) &
+        ;;
+    *)
+        [ -x /data/vendor_up.sh ] && /data/vendor_up.sh >/tmp/vendor_up.out 2>&1 &
+        ;;
+esac
+
+if ! ps | grep -v grep | grep -q 'odu_watchdog.sh'; then
+    /usr/bin/odu_watchdog.sh >/dev/null 2>&1 &
+fi
+
+if [ -x /data/sim_watch.sh ] && ! ps | grep -v grep | grep -q "sim_watch.sh"; then
+    /data/sim_watch.sh >/dev/null 2>&1 &
+fi
+
+# Physical pSIM detect: the modem's +ESIMS hot-plug URC is written to syslog
+# by atcid; the watcher publishes /tmp/psim_present for the auto-switcher.
+if [ -x /data/sim_urc.sh ] && ! ps | grep -v grep | grep -q "sim_urc.sh"; then
+    /data/sim_urc.sh >/dev/null 2>&1 &
+fi
+
+# Hot-plug: pSIM inserted -> pSIM path, removed -> eSIM path.  The daemon
+# waits for the boot data path and holds off while sim_switch.sh is running.
+if [ -x /data/sim_auto.sh ] && ! ps | grep -v grep | grep -q "sim_auto.sh"; then
+    /data/sim_auto.sh >/dev/null 2>&1 &
+fi
+exit 0

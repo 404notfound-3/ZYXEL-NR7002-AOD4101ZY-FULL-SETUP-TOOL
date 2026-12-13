@@ -1,0 +1,178 @@
+<%+header%>
+<style>
+#csig .cs-badge{display:inline-block;background:#00a65a;color:#fff;border-radius:3px;padding:1px 8px;font-size:11px;font-weight:700;letter-spacing:.02em}
+#csig .cs-badge.grey{background:#66707a}
+#csig .cs-bar{height:8px;max-width:340px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:3px;overflow:hidden;margin-top:5px}
+#csig .cs-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fb344,#38bdf8);transition:width .5s ease}
+#csig .cs-ok{color:#3fbf6f;font-weight:700}
+#csig .cs-bad{color:#d15653;font-weight:700}
+#csig .cs-rsrp{font-weight:700}
+#csig .cs-pct{color:var(--text-color-low);margin-left:6px}
+#csig .cs-mono{font-family:Monaco,Andale Mono,Courier New,monospace;font-size:12px}
+#csig pre{margin:0;max-height:340px;overflow:auto}
+</style>
+<div id="csig">
+  <div class="cbi-section">
+    <h3>Cellular Connection &mdash; Primary Cell</h3>
+    <div class="table">
+      <div class="tr"><div class="td" style="width:33%">Connection Status</div><div class="td"><span id="c-sim" class="cs-bad">-</span></div></div>
+      <div class="tr"><div class="td" style="width:33%">Operator Name</div><div class="td" id="c-op">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">PLMN</div><div class="td" id="c-plmn">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">IMSI</div><div class="td" id="c-imsi">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">Operating Mode</div><div class="td"><span class="cs-badge grey" id="c-mode">-</span></div></div>
+      <div class="tr"><div class="td" style="width:33%">Registration</div><div class="td" id="c-reg">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">Signal Strength (SS-RSRP)</div><div class="td"><span class="cs-rsrp" id="c-rsrp">-</span><span class="cs-pct" id="c-pct"></span><div class="cs-bar"><i id="c-bar"></i></div></div></div>
+      <div class="tr"><div class="td" style="width:33%">Signal Quality (SS-SINR / RSRQ)</div><div class="td" id="c-qual">-</div></div>
+    </div>
+  </div>
+
+  <div class="cbi-section">
+    <h3>IPv4 Network Status</h3>
+    <div class="table">
+      <div class="tr"><div class="td" style="width:33%">IPv4 Address (CLAT)</div><div class="td"><span class="cs-mono" id="v4-ip">-</span></div></div>
+      <div class="tr"><div class="td" style="width:33%">Subnet Mask</div><div class="td" id="v4-mask">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">Default Gateway</div><div class="td" id="v4-gw">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">Primary DNS Server</div><div class="td" id="v4-dns">-</div></div>
+    </div>
+  </div>
+
+  <div class="cbi-section">
+    <h3>IPv6 Network Status</h3>
+    <div class="table">
+      <div class="tr"><div class="td" style="width:33%">IPv6 Address</div><div class="td"><span class="cs-mono" id="v6-ip">-</span></div></div>
+      <div class="tr"><div class="td" style="width:33%">IPv6 Prefix</div><div class="td" id="v6-prefix">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">Default Gateway</div><div class="td" id="v6-gw">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">Primary DNS Server</div><div class="td" id="v6-dns">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">CLAT IP Address</div><div class="td"><span class="cs-mono" id="v6-clat">-</span></div></div>
+    </div>
+  </div>
+
+  <div class="cbi-section">
+    <h3>Cell &amp; Data Parameters</h3>
+    <div class="table">
+      <div class="tr"><div class="td" style="width:33%">Band(s)</div><div class="td" id="t-band">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">NR-ARFCN</div><div class="td" id="t-arfcn">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">Physical Cell ID</div><div class="td" id="t-pci">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">TAC</div><div class="td" id="t-tac">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">Default APN</div><div class="td" id="t-apn">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">WAN Interface</div><div class="td" id="t-wan">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">Supported Bands</div><div class="td" id="t-bands">-</div></div>
+      <div class="tr"><div class="td" style="width:33%">Modem Hardware</div><div class="td" id="t-hw">-</div></div>
+    </div>
+  </div>
+
+  <div class="cbi-section">
+    <h3>Quick Controls</h3>
+    <div class="cbi-value">
+      <label class="cbi-value-title">RAT Mode</label>
+      <div class="cbi-value-field">
+        <select id="rat" class="cbi-input-select">
+          <option value="19">4G/5G (auto)</option>
+          <option value="3">4G only</option>
+          <option value="15">5G only</option>
+          <option value="21">3G/4G/5G</option>
+        </select>
+        <button type="button" class="cbi-button cbi-button-apply" onclick="setRat()">Apply RAT</button>
+      </div>
+    </div>
+    <div class="cbi-value">
+      <label class="cbi-value-title">APN</label>
+      <div class="cbi-value-field">
+        <input id="apn" class="cbi-input-text" placeholder="jionet">
+        <button type="button" class="cbi-button cbi-button-apply" onclick="setApn()">Apply APN</button>
+      </div>
+    </div>
+    <div class="cbi-value">
+      <label class="cbi-value-title">Actions</label>
+      <div class="cbi-value-field">
+        <button type="button" class="cbi-button" onclick="act('/api_bands',{action:'unlock_all'})">Unlock All Bands</button>
+        <button type="button" class="cbi-button" onclick="act('/api_celllock',{action:'unlock'})">Clear Cell Lock</button>
+        <a class="cbi-button" href="<%=url('admin','cellular','bands')%>">Band Manager</a>
+        <a class="cbi-button" href="<%=url('admin','cellular','celllock')%>">Cell Lock</a>
+        <button type="button" class="cbi-button cbi-button-action" onclick="load()">Refresh</button>
+      </div>
+    </div>
+    <div id="msg" style="display:none"></div>
+  </div>
+
+  <div class="cbi-section">
+    <h3>Raw Status</h3>
+    <pre id="raw">Loading...</pre>
+  </div>
+</div>
+<script>
+var API = '<%=url("admin","cellular")%>';
+function el(i){ return document.getElementById(i); }
+function msg(t, ok){ var m=el('msg'); m.style.display='block'; m.className='alert-message '+(ok?'success':'error'); m.textContent=t; }
+function regText(s){
+  if(!s) return 'Unknown';
+  var m = s.match(/\+C(5G)?REG:\s*\d+,(\d+)/);
+  if(!m) return 'Unknown';
+  var st = parseInt(m[2],10);
+  return ['Not registered','Registered (home)','Searching...','Registration denied','Unknown','Registered (roaming)'][st] || ('State '+st);
+}
+function fmt(v,suf){ if(v===null||v===undefined||v===''||v===-255) return 'N/A'; return v+(suf||''); }
+function maskFrom(p){
+  p = parseInt(p||'32',10);
+  if (isNaN(p) || p < 0 || p > 32) p = 32;
+  var n = p === 0 ? 0 : (0xffffffff << (32 - p)) >>> 0;
+  return [ (n>>>24)&255, (n>>>16)&255, (n>>>8)&255, n&255 ].join('.');
+}
+function load(){
+  fetch(API+'/api_status',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){
+    var sim=el('c-sim');
+    sim.textContent = d.sim_ready ? 'Attached / SIM READY' : 'Not attached / SIM NOT READY';
+    sim.className = d.sim_ready ? 'cs-ok' : 'cs-bad';
+    el('c-imsi').textContent = (d.imsi || '-');
+    el('c-op').textContent = d.operator || '-';
+    el('c-plmn').textContent = (d.plmn || '-');
+    el('c-mode').textContent = d.mode || '-';
+    el('c-mode').className = 'cs-badge' + ((d.mode||'').indexOf('5G')===0 ? '' : ' grey');
+    el('c-reg').textContent = d.reg_text || (regText(d.c5greg) !== 'Unknown' ? regText(d.c5greg) : regText(d.cereg));
+    var hasRsrp = (d.rsrp !== null && d.rsrp !== undefined && d.rsrp !== -255);
+    var pct = d.signal_percent || 0;
+    var col = pct>=70?'#3fbf6f':(pct>=40?'#d99400':'#d15653');
+    el('c-rsrp').textContent = hasRsrp ? (d.rsrp + ' dBm') : 'N/A';
+    el('c-rsrp').style.color = hasRsrp ? col : '';
+    el('c-pct').textContent = hasRsrp ? ('(' + pct + '%)') : '';
+    el('c-bar').style.width = (hasRsrp ? pct : 0) + '%';
+    el('c-bar').style.background = 'linear-gradient(90deg,' + col + ',#38bdf8)';
+    el('c-qual').textContent = 'SINR: ' + fmt(d.sinr,' dB') + ' | RSRQ: ' + fmt(d.rsrq,' dB');
+
+    var m = String(d.clat_info||'').match(/inet\s+[0-9.]+\/(\d+)/);
+    var plen = m ? m[1] : '32';
+    el('v4-ip').textContent = d.clat_ip || d.wan_ip || 'N/A';
+    el('v4-mask').textContent = maskFrom(plen);
+    el('v4-gw').textContent = d.clat_ip ? '192.0.0.1' : 'N/A';
+    el('v4-dns').textContent = d.clat_ip ? '192.0.0.1' : (d.dns1 || 'N/A');
+    el('v6-ip').textContent = d.wan_v6 || 'N/A';
+    el('v6-prefix').textContent = d.wan_v6 ? ('/' + (d.v6_prefix || '64')) : 'N/A';
+    el('v6-gw').textContent = d.v6_gw || 'N/A';
+    el('v6-dns').textContent = d.dns1 || 'N/A';
+    el('v6-clat').textContent = d.clat_v6 || 'N/A';
+
+    el('t-band').textContent = d.band || '-';
+    el('t-arfcn').textContent = d.arfcn || 'N/A';
+    el('t-pci').textContent = d.pci || 'N/A';
+    el('t-tac').textContent = d.tac || 'N/A';
+    el('t-apn').textContent = d.apn || '-';
+    el('t-wan').textContent = d.wan_dev ? (d.wan_dev + (d.v6_mtu && d.v6_mtu !== '0' ? ('  (MTU ' + d.v6_mtu + ')') : '')) : 'No data connection';
+    var b = d.bands || {}; var lb = b.lte_bands || []; var nb = b.nr_bands || [];
+    el('t-bands').textContent = ((lb.concat(nb)).join(' ') || '-');
+    el('t-hw').textContent = 'MediaTek MT6890 (IMEI: ' + (d.imei || 'N/A') + ')';
+    if(d.apn) el('apn').value = d.apn;
+    if(d.rat_value) el('rat').value = d.rat_value;
+    el('raw').textContent = JSON.stringify(d, null, 2);
+  }).catch(function(e){ msg('Status load failed: '+e, false); });
+}
+function act(path, body){
+  fetch(API+path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){return r.json()}).then(function(d){ msg(d.ok ? 'OK: '+(d.action||'done') : ('Failed: '+(d.error||d.at_result||'unknown')), !!d.ok); load(); })
+  .catch(function(e){ msg('Request failed: '+e,false); });
+}
+function setRat(){ act('/api_apn_rat', {rat: el('rat').value}); }
+function setApn(){ var a=el('apn').value.trim(); if(!a){msg('APN empty',false);return;} act('/api_apn_rat', {apn: a}); }
+load();
+setInterval(load, 20000);
+</script>
+<%+footer%>

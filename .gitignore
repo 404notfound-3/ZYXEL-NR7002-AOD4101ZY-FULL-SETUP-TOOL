@@ -1,0 +1,15 @@
+# local secrets / generated files
+zyxelflow.json
+# large local opencode/session transcript dump (never commit - may hold secrets)
+zyxel-odu-workaround.json
+# cached LuCI package bundle fetched at deploy time
+luci_21.02.7_a53.tgz
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+# editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
