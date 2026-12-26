@@ -1,13 +1,14 @@
 # ZyxelFlow
 
+This fork installs native SMS, LuCI voice call controls and CPU protection during Full Deploy. See [service requirements and limits](#sms-voice-calls-and-cpu-protection).
+
 **tool by [Soodsanchit1](https://github.com/Soodsanchit1) (GitHub) · `bossbaby0107` (Discord)**
 
 A single-file, colourful, interactive front-end for the
 **Zyxel NR7002 / AOD4101ZY (F4101, MT6890 + Quectel RG500L-ARS)** outdoor unit.
 
 It unlocks a carrier-locked ODU, keeps the stock vendor UI and LuCI alive,
-adds a built-in SMS feature (a standalone engine plus LuCI
-Messages / Contact Book / Settings views), blocks ACS/TR-069 safely, and
+adds native SMS, voice controls and an AT query guard, blocks ACS/TR-069 safely, and
 supports both SIM slots:
 
 * **pSIM (internet path, any Indian carrier: Jio / Airtel / Vi / BSNL / MTNL)**
@@ -370,29 +371,66 @@ operator, serving cells, the About identity block and the `4G/5G` indicator -
 without patching any stock binary. It is set up during Stage 3/4 and refreshed by
 the watchdog, so there is no manual step.
 
-## SMS
+## SMS, voice calls and CPU protection
 
-Stage 4 option 6 (also run by option 1, the wizard, stage 6 redeploy and
-full-deploy step 7) installs and verifies the SMS feature. It is a standalone
-design: no daemon, no SQLite, no network API and no auth token. Messages live
-only on the modem/SIM; the engine talks to them on demand.
+Use **Full Deploy** from this fork after installing compatible firmware. The
+standalone `ZyxelFlow.py` includes the router payload. Flashing an unrelated
+OpenWrt image alone does not run this installer. The LuCI wizard and its
+SMS repair step use the same service installer. Save the persistence archive
+after a manual repair.
 
-* A single self-contained engine drives the modem directly and sends/reads SMS
-  in Unicode, so any text works. It exposes the usual actions: list, status,
-  send, delete and delete-all.
-* The browser side is served through the existing logged-in LuCI session, so
-  there is no separate HTTP surface to secure; the send number and message
-  length are validated server-side.
-* One LuCI page under **Cellular -> SMS** with a left nav that swaps three
-  panels in place:
-  - **Messages** - a conversation UI that groups stored messages by number,
-    with compose/reply, search, delete and a 15 s auto-refresh;
-  - **Contact Book** - saved name/number entries used to label conversations;
-  - **SMS Settings** - modem storage usage, delete-all and a signature
-    preference.
-* The persistence archive captures the SMS feature and its saved preferences.
-  The installer prints an honest check list and returns failure if any core
-  check fails.
+The reference device was a Zyxel NR7002 / AOD4101ZY running the custom
+AArch64 OpenWrt 21.02.7 build. The installer checks the vendor RIL library
+fingerprint, native helper integrity, cgroup v2 CPU support and LuCI modules.
+It stages and parses the templates before replacing service files. It reports
+an incompatible build instead of guessing a different modem ABI. The first
+copies of replaced service files are kept under `/data/zyxelflow-service-backup`.
+The rest of Full Deploy can still change the router even if this step fails.
+
+* **Cellular > SMS** sends through the built-in Quectel RIL library. The vendor
+  inbox at `/xdata/SMS/Inbox` can take a minute to update. New outgoing copies
+  are stored in `/data/odu_sms/outgoing`. They are private to the router and
+  excluded from the service archive. The earlier prototype's outgoing files
+  under `/etc/odu_sms/outgoing` are left untouched. The SIM can change while
+  archived messages remain. Use up to 160 printable ASCII characters on one
+  line. Deletion and SMS center changes are disabled. A submission or vendor
+  sent record does not confirm delivery. Check the recipient before retrying.
+* **Telephony > Overview** shows live status and supports dial, answer and
+  hang up for a single voice call, including modem mode 20. The modem uses
+  `--at_cmd_old` for these operations. Requires carrier voice service and
+  appropriate registration. There is no browser microphone or speaker path.
+  Each modem command has a timeout. No automatic redial.
+* **AT query guard** runs under procd. It caps four known spinning read-only
+  queries together at 5% of one CPU and terminates matching orphaned queries
+  after sustained CPU use. This mitigates the vendor socket loop. It does
+  not replace the modem daemon or repair all AT commands. To opt out, remove
+  the marker `/data/odu_sms/guard-enabled`, disable and stop the
+  `at-query-guard` init service. Already capped tasks keep the limit until
+  exit or reboot. Reinstalling these services enables it again.
+
+Setup checks the SMS backend, call status and guard without sending messages
+or dialing. Confirm registration, a received SMS, call controls, and internet
+access on your own device after reboot. Live tests may incur carrier charges.
+
+### Maintaining the native helper
+
+`payload/sms_ril.c` is compiled for AArch64 musl against the matching
+device's `libqlril.so`. The vendor library is not distributed here.
+The ASCII payload `sms_ril.b64` contains the compiled shared object.
+For a rebuild, use a matching cross-toolchain with the library in the linker
+search path, for example
+
+```sh
+aarch64-linux-musl-gcc -Os -fPIC -shared -o odu_sms_ril.so payload/sms_ril.c -lqlril
+openssl base64 -in odu_sms_ril.so -out payload/sms_ril.b64
+sha256sum odu_sms_ril.so
+```
+
+Update the helper digest in `payload/install_services.sh` after reviewing
+the build. A new vendor library requires ABI validation. Run
+`python tools/embed_payload.py`, then `python tools/embed_payload.py --check`
+and `python -m unittest discover`. Install the optional `lupa` package to
+include Lua 5.1 simulations.
 
 ## Editing the payload
 

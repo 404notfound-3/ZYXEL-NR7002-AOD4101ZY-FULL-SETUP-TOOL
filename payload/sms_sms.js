@@ -3,16 +3,10 @@
 'require ui';
 'require poll';
 
-/* ODU SMS - single page under Cellular.
- *
- * Clicking "SMS" opens this page; a left vertical nav (Messages /
- * Contact Book / SMS Settings) swaps the three panels in place.  Everything
- * talks only to the LuCI cellular controller endpoints admin/cellular/api/sms_*,
- * which shell the odu_sms.lua engine (mipc_wan_cli AT, text+UCS2).  No daemon,
- * no DB, no CGI, no token - the logged-in LuCI session carries the auth. */
+/* LuCI SMS frontend for the RIL adapter. */
 
 function apiGet(ep) {
-	return fetch(L.url('admin', 'cellular', 'api', 'sms_' + ep), { credentials: 'same-origin' })
+	return fetch(L.url('admin', 'cellular', 'api', 'sms_' + ep), { signal: AbortSignal.timeout(12000), credentials: 'same-origin' })
 		.then(function (r) { return r.json(); })
 		.catch(function () { return null; });
 }
@@ -22,7 +16,7 @@ function apiPost(ep, obj) {
 	for (var k in obj)
 		body += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(obj[k]);
 	return fetch(L.url('admin', 'cellular', 'api', 'sms_' + ep), {
-		method: 'POST', credentials: 'same-origin',
+		signal: AbortSignal.timeout(45000), method: 'POST', credentials: 'same-origin',
 		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 		body: body
 	}).then(function (r) { return r.json(); }).catch(function () { return null; });
@@ -41,7 +35,7 @@ function contactName(num) { return state.contacts[num] || num; }
 /* ------------------------------------------------------------- messages */
 
 function conversations() {
-	var by = {};
+	var by = Object.create(null);
 	state.msgs.forEach(function (m) {
 		var key = m.number || '(unknown)';
 		(by[key] = by[key] || []).push(m);
@@ -92,11 +86,6 @@ function renderChat() {
 	(conv ? conv.list : []).forEach(function (m) {
 		rows.push(E('div', { 'class': 'sms-bubble-row ' + (isSent(m) ? 'sms-out' : 'sms-in') }, [
 			E('label', { 'class': 'sms-pick' }, [
-				E('input', {
-					'type': 'checkbox',
-					'checked': state.selected[m.index] ? '' : null,
-					'change': function (ev) { state.selected[m.index] = ev.target.checked; }
-				}),
 				E('div', { 'class': 'sms-bubble' }, [
 					E('div', { 'class': 'sms-bubble-text' }, [esc(m.text)]),
 					E('div', { 'class': 'sms-bubble-meta' }, [esc(m.ts) + '  #' + esc(m.index)])
@@ -131,6 +120,7 @@ function ingestContacts(arr) {
 
 function reload() {
 	return Promise.all([apiGet('list'), apiGet('contacts')]).then(function (res) {
+                if (!Array.isArray(res[0])) return;
 		state.msgs = Array.isArray(res[0]) ? res[0] : [];
 		ingestContacts(res[1]);
 		redraw();
@@ -143,7 +133,7 @@ function messagesPanel(self) {
 			E('button', {
 				'class': 'cbi-button cbi-button-add',
 				'click': ui.createHandlerFn(self, function () {
-					var num = prompt(_('New message to number (e.g. +9198...):'));
+					var num = prompt(_('New message to number:'));
 					if (num) { state.active = num.trim(); redraw(); }
 				})
 			}, ['+ ' + _('New')]),
@@ -157,37 +147,10 @@ function messagesPanel(self) {
 	var main = E('div', { 'class': 'sms-main' }, [
 		E('div', { 'class': 'sms-main-head' }, [
 			E('strong', { 'id': 'sms-chat-head' }, [_('Messages')]),
-			E('div', {}, [
-				E('button', {
-					'class': 'cbi-button cbi-button-remove',
-					'click': ui.createHandlerFn(self, function () {
-						if (!state.active) return;
-						if (!confirm(_('Delete the whole conversation from modem storage?'))) return;
-						var conv = conversations().filter(function (c) { return c.number === state.active; })[0];
-						var idx = (conv ? conv.list : []).map(function (m) { return m.index; });
-						return (function next(i) {
-							if (i >= idx.length) { state.active = null; return reload(); }
-							return apiPost('delete', { index: idx[i] }).then(function () { return next(i + 1); });
-						})(0);
-					})
-				}, [_('Delete Chat')]),
-				E('button', {
-					'class': 'cbi-button cbi-button-remove',
-					'click': ui.createHandlerFn(self, function () {
-						var idx = Object.keys(state.selected).filter(function (k) { return state.selected[k]; });
-						if (!idx.length) { ui.addNotification(null, E('p', _('No messages selected.'))); return; }
-						if (!confirm(_('Delete %d selected message(s)?').format(idx.length))) return;
-						return (function next(i) {
-							if (i >= idx.length) { state.selected = {}; return reload(); }
-							return apiPost('delete', { index: idx[i] }).then(function () { return next(i + 1); });
-						})(0);
-					})
-				}, [_('Delete Selected')])
-			])
 		]),
 		E('div', { 'id': 'sms-chat', 'class': 'sms-chat' }, renderChat()),
 		E('div', { 'class': 'sms-compose' }, [
-			E('textarea', { 'id': 'sms-reply', 'placeholder': _('Type a message...') }),
+			E('textarea', { 'id': 'sms-reply', 'maxlength': 160, 'placeholder': _('Plain text, up to 160 ASCII characters') }),
 			E('button', {
 				'class': 'cbi-button cbi-button-apply',
 				'click': ui.createHandlerFn(self, function () {
@@ -195,12 +158,12 @@ function messagesPanel(self) {
 					var text = ta ? ta.value : '';
 					var num = state.active;
 					if (!num) { ui.addNotification(null, E('p', _('Pick or start a conversation first.'))); return; }
-					if (!text) return;
+					if (ta.disabled || !text) return;
 					ta.disabled = true;
 					return apiPost('send', { number: num, text: text }).then(function (r) {
 						ta.disabled = false;
-						if (r && r.ok) { ta.value = ''; ui.addNotification(null, E('p', _('Message sent.')), 'info'); return reload(); }
-						ui.addNotification(null, E('p', (r && r.error) ? r.error : _('Send failed.')));
+						if (r && r.ok) { ta.value = ''; ui.addNotification(null, E('p', r.archived ? _('Submitted to modem.') : _('Submitted but could not save a copy.')), 'info'); return reload(); }
+						ui.addNotification(null, E('p', (r && r.error) ? r.error : _('Delivery unknown. Check before sending again.')));
 					});
 				})
 			}, [_('Send')])
@@ -262,11 +225,6 @@ function tonLabel(ton) {
 function settingsBody(self) {
 	var st = state.status || {};
 	var smsc = st.smsc || '';
-	var smscInput = E('input', {
-		'type': 'text', 'value': smsc, 'placeholder': '+917018XXXXXX',
-		'style': 'width:100%;max-width:440px'
-	});
-
 	var statusRows = [
 		['Current SMS center', smsc || '-'],
 		['Number type', tonLabel(st.ton)],
@@ -282,51 +240,10 @@ function settingsBody(self) {
 
 	return E('div', { 'id': 'sms-settings-body' }, [
 		E('div', { 'class': 'sms-card' }, [
-			E('h4', {}, [_('SMS Center Number')]),
-			E('p', { 'class': 'sms-desc' }, [_('The service-center number the modem uses for outgoing SMS (AT+CSCA). Jio\'s default looks like +917018XXXXXX - change it only if your operator requires a different number.')]),
-			E('label', { 'class': 'sms-flabel' }, [_('SMS center number')]),
-			smscInput,
-			E('div', {}, [
-				E('button', {
-					'class': 'cbi-button cbi-button-apply', 'style': 'margin-top:12px',
-					'click': ui.createHandlerFn(self, function () {
-						var v = (smscInput.value || '').trim();
-						if (!/^\+?[0-9]+$/.test(v)) {
-							ui.addNotification(null, E('p', _('Enter a valid number, e.g. +911234567890.')));
-							return;
-						}
-						return apiPost('smsc', { number: v }).then(function (r) {
-							if (r && r.ok) {
-								ui.addNotification(null, E('p', _('SMS center saved to modem.')), 'info');
-								return refreshSettings(self);
-							}
-							ui.addNotification(null, E('p', _('Could not save the SMS center number.')));
-						});
-					})
-				}, [_('Save to modem')])
-			])
-		]),
-		E('div', { 'class': 'sms-card' }, [
 			E('h4', {}, [_('Status')]),
 			E('div', { 'class': 'sms-sttable' }, statusRows)
 		]),
-		E('p', { 'class': 'sms-desc' }, [_('The number is written straight to the modem. If the modem forgets it after a reboot, the saved value is re-applied automatically. 145 = international number format.')]),
-		E('div', { 'class': 'sms-card' }, [
-			E('h4', {}, [_('Maintenance')]),
-			E('button', {
-				'class': 'cbi-button cbi-button-remove',
-				'click': ui.createHandlerFn(self, function () {
-					if (!confirm(_('Delete ALL stored SMS from the modem? This cannot be undone.'))) return;
-					return apiPost('delall', {}).then(function (r) {
-						if (r && r.ok) {
-							ui.addNotification(null, E('p', _('All messages deleted.')), 'info');
-							return reload().then(function () { return refreshSettings(self); });
-						}
-						ui.addNotification(null, E('p', _('Delete failed.')));
-					});
-				})
-			}, [_('Delete all messages')])
-		])
+                E('p', { 'class': 'sms-desc' }, [_('The modem manages the SMS center. Incoming messages may take a minute to appear. Times show when messages were archived. Deletion is disabled.')])
 	]);
 }
 
@@ -447,7 +364,7 @@ return view.extend({
 			E('div', { 'class': 'sms-shell' }, [nav, body])
 		]);
 
-		poll.add(function () { return reload(); }, 15);
+		poll.add(function () { if (document.getElementById('sms-list') && state.tab === 'messages') return reload(); }, 15);
 		window.setTimeout(function () { contactRows(); redraw(); }, 50);
 		return root;
 	}

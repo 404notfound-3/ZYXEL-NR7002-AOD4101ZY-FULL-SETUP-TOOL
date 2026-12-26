@@ -1,0 +1,43 @@
+<fieldset class="cbi-section" id="voicebox">
+<legend>Cellular calls</legend>
+<div style="padding:12px">
+<strong id="callstate" aria-live="polite">Checking call status...</strong>
+<p>Call controls only. Audio is unavailable in this browser.</p>
+<input id="destination" type="tel" placeholder="Phone number" maxlength="16" autocomplete="off">
+<button type="button" class="cbi-button cbi-button-apply" id="dial" disabled>Dial</button>
+<button type="button" class="cbi-button cbi-button-apply" id="answer" disabled>Answer</button>
+<button type="button" class="cbi-button cbi-button-remove" id="hangup" disabled>Hang up</button>
+<button type="button" class="cbi-button" id="status">Refresh</button>
+<p role="alert" id="callnote"></p>
+</div></fieldset>
+<script>
+(function(){
+const el=id=>document.getElementById(id), ops=['dial','answer','hangup','status'];
+let busy=false,timer;
+async function update(op){
+ if(busy)return;
+ const num=el('destination').value.trim();
+ if(op==='dial' && !/^\+?[0-9]{7,15}$/.test(num)){el('callnote').textContent='Enter 7 to 15 digits.';return}
+ if(op==='dial' && !confirm('Call '+num+'? Carrier charges may apply.'))return;
+ busy=true;clearTimeout(timer);
+ ops.forEach(k=>el(k).disabled=true);
+ let delay=6000;
+ try{
+ const resp=await fetch('<%=luci.dispatcher.build_url("admin","telephony","trigger_call_dial_constant")%>',{
+ method:'POST',credentials:'same-origin',body:new URLSearchParams({token:'<%=token%>',op:op,dialNumber:op==='dial'?num:''}),signal:AbortSignal.timeout(13000)});
+ const r=await resp.json();
+ if(op!=='status'){el('callnote').textContent=r.ok?'Request accepted.':r.error;delay=300;return}
+ if(!r.ok)throw Error(r.error);
+ const a=r.calls,one=a.length===1 && a[0].voice;
+ el('callstate').textContent=a.length?a.map(c=>c.state+' '+c.number).join(' / '):'Idle';
+ el('dial').disabled=!!a.length;
+ el('answer').disabled=!(one && a[0].state==='Incoming');
+ el('hangup').disabled=!one;
+ delay=a.length?1800:5000;
+ }catch(e){el('callstate').textContent='Status unavailable. Refresh before retrying.'}
+ finally{busy=false;el('status').disabled=false;timer=setTimeout(()=>update('status'),delay)}
+}
+ops.forEach(k=>el(k).onclick=()=>update(k));
+update('status');
+})();
+</script>

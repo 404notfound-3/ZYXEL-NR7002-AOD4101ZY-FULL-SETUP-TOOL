@@ -60,6 +60,15 @@ FILES = [
     "header.htm",
     "odu_sms.lua",
     "sms_sms.js",
+    "at-query-guard.init",
+    "at-query-guard.lua",
+    "sms_ril.b64",
+    "voice_control.lua",
+    "voice_action.lua",
+    "voice_panel.htm",
+    "voice_prepare.lua",
+    "install_services.sh",
+
     "zf_acs_block.sh",
 ]
 

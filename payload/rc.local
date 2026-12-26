@@ -36,6 +36,12 @@ if [ -f /data/root_shadow.line ]; then
 fi
 
 [ -x /data/luci_mirror.sh ] && sh /data/luci_mirror.sh >/dev/null 2>&1
+# Restore the enable link on volatile overlays after the early archive restore.
+if [ -x /etc/init.d/at-query-guard ] && [ -f /data/odu_sms/guard-enabled ]; then
+    /etc/init.d/at-query-guard enable
+    /etc/init.d/at-query-guard start
+fi
+
 ln -sf /lib/libubus.so.20210603 /usr/lib/libubus.so.20210630 2>/dev/null || true
 
 # The stock ACL chain accepts LAN 80/443/53 but silently drops :22 even while

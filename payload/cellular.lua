@@ -1586,7 +1586,7 @@ function api_ctl_esim()
 end
 
 -- ---------------------------------------------------------------------------
--- SMS (standalone: odu_sms.lua engine over mipc_wan_cli, no daemon/DB/PDU lib)
+-- SMS (native RIL submission and vendor inbox)
 -- ---------------------------------------------------------------------------
 local SMS_ENGINE = "/usr/bin/odu_sms.lua"
 local SMS_DIR = "/etc/odu_sms"
@@ -1620,6 +1620,7 @@ function api_sms_status()
 end
 
 function api_sms_send()
+    if not require("luci.dispatcher").test_post_security() then return end
     local bp = parse_body_params()
     local number = trim(tostring(get_param(bp, "number") or ""))
     local text = tostring(get_param(bp, "text") or "")
